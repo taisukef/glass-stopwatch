@@ -15,6 +15,7 @@ const lapCount = $("#lapCount");
 const syncMessage = $("#syncMessage");
 const connectButton = $("#connectButton");
 const connectionLabel = $("#connectionLabel");
+const clock = $("#clock");
 
 document.documentElement.style.setProperty("--long-ms", `${LONG_PRESS_MS}ms`);
 
@@ -51,6 +52,14 @@ function formatCoarse(ms) {
 /** "MM:SS.cc" or "H:MM:SS.cc". */
 function formatFine(ms) {
   return `${formatCoarse(ms)}.${pad(split(ms).cs)}`;
+}
+
+const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+/** "yyyy/mm/dd 曜 hh:mm" in 24-hour time. */
+function formatClock(date = new Date()) {
+  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}` +
+    ` ${WEEKDAYS[date.getDay()]} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function lapSplit(index) {
@@ -98,6 +107,8 @@ function longPress() {
 // ---- Rendering -----------------------------------------------------------
 
 function render() {
+  const now = formatClock();
+  if (clock.textContent !== now) clock.textContent = now;
   const ms = elapsed();
   const { cs } = split(ms);
   mainTime.textContent = formatCoarse(ms);
@@ -137,7 +148,6 @@ function renderLaps() {
 
 function tick() {
   render();
-  if (watch.state === "running") syncGlass();
   requestAnimationFrame(tick);
 }
 
@@ -162,25 +172,28 @@ let sending = false;
 function glassText() {
   const ms = elapsed();
   const n = watch.laps.length;
+  const lines = [formatClock()];
   if (watch.state === "ready") {
-    return "STOPWATCH\n00:00.00\nTAP: START";
+    lines.push("00:00.00", "TAP: START");
+    return lines.join("\n");
   }
   if (watch.state === "running") {
-    const lines = [`> ${formatCoarse(ms)}`];
+    lines.push(`> ${formatCoarse(ms)}`);
     if (n) lines.push(`LAP${n} ${formatFine(lapSplit(n - 1))}`);
     lines.push("LONG: LAP");
     return lines.join("\n");
   }
-  const lines = [`|| ${formatFine(ms)}`];
+  lines.push(`|| ${formatFine(ms)}`);
   if (n) lines.push(`${n} LAPS`);
   lines.push("TAP:GO LONG:RESET");
   return lines.join("\n");
 }
 
 /**
- * Send the current display to the glass. While running, it only sends when
- * the text changes (once per second). If a send is in flight, only the newest
- * text is kept so BLE writes never pile up.
+ * Send the current display to the glass. It only sends when the text changes:
+ * once per second while running, once per minute (the clock) otherwise.
+ * If a send is in flight, only the newest text is kept so BLE writes never
+ * pile up.
  */
 async function syncGlass({ force = false } = {}) {
   if (!isConnected) return;
@@ -301,3 +314,6 @@ connectButton.addEventListener("click", toggleConnection);
 renderLaps();
 render();
 requestAnimationFrame(tick);
+// The glass is kept up to date by a timer, not requestAnimationFrame, so the
+// clock and the time keep updating while the browser tab is in the background.
+setInterval(() => syncGlass(), 250);
