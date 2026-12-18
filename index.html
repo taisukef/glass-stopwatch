@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101214">
+  <title>Glass Stopwatch</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">SABERA × BROWSER</p>
+        <h1>Glass Stopwatch</h1>
+      </div>
+      <button id="connectButton" class="connect-button" type="button">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="connectionLabel">グラスに接続</span>
+      </button>
+    </header>
+
+    <section class="viewer" aria-label="ストップウォッチ">
+      <button id="dial" class="dial" type="button" aria-label="タップでスタート/ストップ、長押しでラップ/リセット">
+        <span id="stateLabel" class="state-label">READY</span>
+        <span class="time"><span id="mainTime">00:00</span><span id="subTime" class="time-sub">.00</span></span>
+        <span id="lapPreview" class="lap-preview">&nbsp;</span>
+        <span class="press-ring" aria-hidden="true"></span>
+      </button>
+      <p id="syncMessage" class="sync-message" role="status">グラスのツルをタップしてスタート</p>
+    </section>
+
+    <section class="guide" aria-label="操作方法">
+      <div class="guide-item">
+        <span class="guide-key">TAP</span>
+        <span>スタート / ストップ</span>
+      </div>
+      <div class="guide-item">
+        <span class="guide-key">LONG</span>
+        <span>計測中: ラップ<br>停止中: リセット</span>
+      </div>
+    </section>
+
+    <section class="laps-section" aria-label="ラップ一覧">
+      <div class="section-heading">
+        <h2>ラップ</h2>
+        <span id="lapCount">0 LAPS</span>
+      </div>
+      <ol id="lapList" class="lap-list"></ol>
+    </section>
+
+    <footer class="app-footer">
+      <span>画面の文字盤も タップ / 長押し で操作できます（Space / Enter キーも可）</span>
+      <a href="https://github.com/code4fukui/webglass-sdk" target="_blank" rel="noopener noreferrer">webglass-sdk</a>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

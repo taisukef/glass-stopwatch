@@ -1,0 +1,220 @@
+:root {
+  color-scheme: dark;
+  --bg: #101214;
+  --panel: #191c1f;
+  --line: #2a2f34;
+  --text: #eef1f3;
+  --muted: #8b949c;
+  --accent: #39e58c;
+  --warn: #ffb547;
+  --long-ms: 600ms;
+  font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.eyebrow {
+  margin: 0 0 .2rem;
+  font-size: .7rem;
+  letter-spacing: .18em;
+  color: var(--muted);
+}
+
+h1 { margin: 0; font-size: 1.5rem; letter-spacing: .02em; }
+
+.connect-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.connect-button:disabled { opacity: .6; cursor: wait; }
+
+.status-dot {
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.connected .status-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+.viewer { display: grid; gap: .6rem; justify-items: center; }
+
+.dial {
+  position: relative;
+  width: min(80vw, 20rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: radial-gradient(circle at 50% 35%, #1f2327, var(--panel) 70%);
+  color: var(--text);
+  font: inherit;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .4rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: border-color .2s;
+}
+.dial:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.running .dial { border-color: var(--accent); }
+.paused .dial { border-color: var(--warn); }
+
+.state-label {
+  font-size: .75rem;
+  letter-spacing: .25em;
+  color: var(--muted);
+}
+.running .state-label { color: var(--accent); }
+.paused .state-label { color: var(--warn); }
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.6rem, 13vw, 3.6rem);
+  font-weight: 300;
+  letter-spacing: .02em;
+}
+.time-sub { font-size: .55em; color: var(--muted); }
+
+.lap-preview {
+  font-size: .85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long-press progress ring */
+.press-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  pointer-events: none;
+}
+.dial.pressing .press-ring {
+  animation: press var(--long-ms) linear forwards;
+}
+@keyframes press {
+  0% { border-color: transparent; transform: scale(1); }
+  99% { border-color: transparent; }
+  100% { border-color: var(--text); transform: scale(1.04); }
+}
+
+.flash .dial { animation: flash .35s ease-out; }
+@keyframes flash {
+  from { box-shadow: 0 0 0 0 rgba(255, 255, 255, .35); }
+  to { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
+}
+
+.sync-message {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: .85rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.guide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .6rem;
+}
+.guide-item {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--panel);
+  font-size: .85rem;
+  line-height: 1.35;
+}
+.guide-key {
+  flex: none;
+  padding: .2rem .45rem;
+  border-radius: .35rem;
+  background: var(--line);
+  font-size: .7rem;
+  letter-spacing: .12em;
+  font-weight: 600;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: .4rem;
+}
+.section-heading h2 { margin: 0; font-size: 1rem; }
+.section-heading span { font-size: .7rem; letter-spacing: .15em; color: var(--muted); }
+
+.lap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 16rem;
+  overflow: auto;
+}
+.lap-list li {
+  display: grid;
+  grid-template-columns: 4rem 1fr 1fr;
+  padding: .55rem .2rem;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  font-size: .95rem;
+}
+.lap-list li .lap-no { color: var(--muted); }
+.lap-list li .lap-split { text-align: right; }
+.lap-list li .lap-total { text-align: right; color: var(--muted); }
+.lap-list .empty {
+  display: block;
+  color: var(--muted);
+  font-size: .85rem;
+  text-align: center;
+  border: none;
+  padding: 1rem 0;
+}
+
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: .75rem;
+  color: var(--muted);
+}
+.app-footer a { color: var(--muted); }
